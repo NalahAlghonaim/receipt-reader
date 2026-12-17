@@ -1,0 +1,25 @@
+{
+ "features": [
+  "position",
+  "row_height",
+  "bottom_third",
+  "total_word",
+  "paid_word",
+  "not_total_word",
+  "subtotal_word",
+  "vat_word",
+  "starts_with_total",
+  "from_next_line",
+  "amount_rank",
+  "share_of_max",
+  "is_biggest",
+  "times_seen",
+  "decimals",
+  "currency_sign",
+  "rows_to_total_word",
+  "is_v9_choice"
+ ],
+ "threshold": 0.5,
+ "sklearn_version": "1.10.0",
+ "training_receipts": 609
+}
