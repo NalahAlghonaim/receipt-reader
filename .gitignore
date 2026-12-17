@@ -1,3 +1,6 @@
 .ipynb_checkpoints/
 __pycache__/
 data/coru/
+
+.virtual_documents/
+anaconda_projects/
