@@ -124,3 +124,28 @@ def line_value(field, text):
         return found[0] if found else None
     found = amounts_in(text)
     return max(found) if found else None
+
+
+def heading_above(rows, n, reach=6):
+    numbered = [(x, text) for x, text in sorted(rows[n]["words"]) if re.search(r"\d", text)]
+    if not numbered:
+        return ""
+    x = numbered[-1][0]
+    for m in range(n - 1, max(n - 1 - reach, -1), -1):
+        words = [(abs(wx - x), text) for wx, text in rows[m]["words"]
+                 if re.search(r"[^\W\d_]", text) and not re.search(r"\d", text)]
+        if words:
+            return min(words)[1]
+    return ""
+
+
+def describe(results):
+    rows = group_rows(results)
+    lines = []
+    for n, (row, facts) in enumerate(zip(rows, line_facts(rows))):
+        before = rows[n - 1]["text"] if n > 0 else ""
+        after = rows[n + 1]["text"] if n + 1 < len(rows) else ""
+        lines.append({"text": row["text"], "shape": clean_text(row["text"]),
+                      "context": clean_text(before) + " | " + clean_text(after),
+                      "heading": clean_text(heading_above(rows, n)), "facts": facts})
+    return lines

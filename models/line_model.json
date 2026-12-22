@@ -1,0 +1,43 @@
+{
+ "fields": [
+  "shop",
+  "date",
+  "total",
+  "vat"
+ ],
+ "text_parts": [
+  "shape",
+  "context",
+  "heading"
+ ],
+ "facts": [
+  "position",
+  "height",
+  "left",
+  "right",
+  "width",
+  "words",
+  "chars",
+  "digit_share",
+  "arabic_share",
+  "latin_share",
+  "upper_share",
+  "amounts",
+  "has_date",
+  "amount_rank",
+  "share_of_max",
+  "times_seen",
+  "line_number",
+  "lines"
+ ],
+ "cut_off": {
+  "shop": 0.5,
+  "date": 0.0,
+  "total": 0.4,
+  "vat": 0.45
+ },
+ "models": "average of logistic regression and gradient boosting, one pair per field",
+ "training_receipts": 630,
+ "training_lines": 19195,
+ "sklearn_version": "1.10.0"
+}
