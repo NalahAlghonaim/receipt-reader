@@ -3,12 +3,18 @@ import re
 from datetime import date as Date
 from decimal import Decimal
 
+from Foundation import (NSCalendar, NSCalendarIdentifierGregorian, NSCalendarIdentifierIslamicUmmAlQura,
+                        NSDateComponents)
+
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫٬،", "01234567890123456789.,,")
 ARABIC_LETTERS = str.maketrans("أإآٱىةؤئ", "اااايهوي")
 MARKS = re.compile("[ـً-ٰٟۖ-ۭ]")
 ARABIC = re.compile("[؀-ۿ]")
 LATIN = re.compile("[A-Za-z]")
 ANGLES = [a / 2 for a in range(-12, 13)]
+HIJRI = NSCalendar.calendarWithIdentifier_(NSCalendarIdentifierIslamicUmmAlQura)
+GREGORIAN = NSCalendar.calendarWithIdentifier_(NSCalendarIdentifierGregorian)
+DAY_PARTS = 4 | 8 | 16
 
 FACT_NAMES = ["position", "height", "left", "right", "width", "words", "chars", "digit_share",
               "arabic_share", "latin_share", "upper_share", "amounts", "has_date", "amount_rank",
@@ -39,22 +45,49 @@ def amounts_in(text):
     return [Decimal(a) for a in re.findall(r"(?<![\d.#])\d{1,5}(?![\d.%])", text) if int(a) > 0]
 
 
-def dates_in(text):
+def hijri_to_gregorian(year, month, day):
+    parts = NSDateComponents.alloc().init()
+    parts.setYear_(year)
+    parts.setMonth_(month)
+    parts.setDay_(day)
+    moment = HIJRI.dateFromComponents_(parts)
+    back = HIJRI.components_fromDate_(DAY_PARTS, moment)
+    if (back.year(), back.month(), back.day()) != (year, month, day):
+        raise ValueError("no such Hijri day")
+    found = GREGORIAN.components_fromDate_(DAY_PARTS, moment)
+    return Date(found.year(), found.month(), found.day())
+
+
+def read_dates(text):
     found = []
-    for a, b, c in re.findall(r"(?<!\d)(\d{1,4})[/.-](\d{1,2})[/.-](\d{2,4})(?!\d)", digits(text)):
+    text = re.sub(r"(\d{1,2}:\s?\d{2}:\s?\d{2})(?=\d)", r"\1 ", digits(text))
+    for a, _, b, c in re.findall(r"(?<!\d)(\d{1,4})([/.-])(\d{1,2})\2(\d{2,4})(?!\d)", text):
         if len(a) == 4:
             year, month, day = a, b, c
         else:
             year, month, day = c, b, a
         if len(year) == 2:
             year = "20" + year
+        year = int(year)
         for m, d in ((month, day), (day, month)):
             try:
-                found.append(Date(int(year), int(m), int(d)).isoformat())
+                if 1300 <= year <= 1600:
+                    hijri = f"{year:04d}-{int(m):02d}-{int(d):02d}"
+                    found.append((hijri_to_gregorian(year, int(m), int(d)).isoformat(), hijri))
+                elif year >= 1900:
+                    found.append((Date(year, int(m), int(d)).isoformat(), None))
                 break
             except ValueError:
                 pass
     return found
+
+
+def dates_in(text):
+    return [gregorian for gregorian, _ in read_dates(text)]
+
+
+def hijri_dates_in(text):
+    return [hijri for _, hijri in read_dates(text) if hijri]
 
 
 def tilt(results):
